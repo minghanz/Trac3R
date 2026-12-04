@@ -1,0 +1,60 @@
+# Trac3R model and inference settings.
+
+weights:
+  repo: minghanz/Trac3R        # Hugging Face model repo
+  filename: trac3r-60k.safetensors
+  revision: c9be6be828e0fab15049a6d64f8ce04529b78e14   # weights version
+  dinov2_repo: facebook/dinov2-large
+  dinov2_revision: 47b73eefe95e8d44ec3623f8890bd894b6ea2d6c
+
+model:
+  z_scale_factor: 1.0251
+  vae:
+    target: hy3dshape.models.autoencoders.model.ShapeVAE
+    params:
+      num_latents: 512
+      embed_dim: 64
+      width: 1024
+      heads: 16
+      num_encoder_layers: 8
+      num_decoder_layers: 16
+      point_feats: 4
+      num_freqs: 8
+      include_pi: false
+      qkv_bias: false
+      qk_norm: true
+      geo_decoder_mlp_expand_ratio: 4
+      geo_decoder_ln_post: true
+      scale_factor: 1.0039506158752403
+  image_encoder:
+    target: hy3dshape.models.conditioner.SingleImageEncoder
+    params:
+      main_image_encoder:
+        type: DinoImageEncoder
+        kwargs:
+          version: null              # set by trac3r.model.load_model
+          image_size: 224
+          use_cls_token: true
+  denoiser:
+    target: hy3dshape.models.denoisers.hunyuandit_anchored.HunYuanDiTPlainAnchored
+    params:
+      input_size: 512
+      in_channels: 64
+      hidden_size: 1536
+      context_dim: 1024
+      depth: 21
+      num_heads: 16
+      qk_norm: true
+      text_len: 257
+      qkv_bias: false
+      num_anchor_slots: 128
+      cond_pc_dim: 64
+
+inference:
+  num_steps: 50
+  guidance_scale: 5.0
+  seed: 0
+  batch_size: 24             # objects per GPU batch
+  octree_resolution: 384     # mesh grid (hierarchical decoding + marching cubes)
+  mc_level: 0.0
+  box_v: 1.01
